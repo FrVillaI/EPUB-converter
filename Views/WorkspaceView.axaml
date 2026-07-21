@@ -1,0 +1,523 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EpubConverter.ViewModels"
+             xmlns:models="using:EpubConverter.Core.Models"
+             x:Class="EpubConverter.Views.WorkspaceView"
+             x:DataType="vm:WorkspaceViewModel"
+             Background="{StaticResource BrBG}">
+
+  <Grid RowDefinitions="44,*,52">
+
+    <!-- ══════════════════════ HEADER ══════════════════════ -->
+    <Border Grid.Row="0" Background="{StaticResource BrFG}">
+      <DockPanel Margin="6,0">
+
+        <!-- Menú Archivo -->
+        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="4"
+                    VerticalAlignment="Center">
+          <Button Content="← Inicio" Command="{Binding BackCommand}"
+                  Background="Transparent" Foreground="{StaticResource BrSecondary}"
+                  Padding="8,4" FontSize="12"/>
+          <Rectangle Width="1" Fill="{StaticResource BrBG}" Margin="2,6"/>
+          <Button Content="Abrir PDF/TXT…" Click="OnOpenPdfClick"
+                  Classes="Accent" Padding="10,4" FontSize="12"/>
+          <Button Content="Guardar" Click="OnSaveClick"
+                  Classes="Secondary" Padding="10,4" FontSize="12"/>
+          <Button Content="Guardar como…" Click="OnSaveAsClick"
+                  Classes="Secondary" Padding="10,4" FontSize="12"/>
+        </StackPanel>
+
+        <!-- Título centrado -->
+        <TextBlock DockPanel.Dock="Right" Text="{Binding TitleLabel}"
+                   FontSize="13" FontWeight="Bold"
+                   Foreground="{StaticResource BrAccent}"
+                   VerticalAlignment="Center" Margin="0,0,16,0"/>
+
+        <TextBlock Text="" /><!-- spacer -->
+      </DockPanel>
+    </Border>
+
+    <!-- ══════════════════════ MAIN ══════════════════════ -->
+    <Grid Grid.Row="1" ColumnDefinitions="460,*" Margin="4,4,4,4">
+
+      <!-- ── PDF Viewer ── -->
+      <Border Grid.Column="0" Background="{StaticResource BrFG}"
+              CornerRadius="8" Margin="0,0,3,0">
+        <Grid RowDefinitions="Auto,*">
+
+          <!-- Nav bar -->
+          <Border Grid.Row="0" Background="{StaticResource BrBG}"
+                  CornerRadius="6,6,0,0" Padding="8,6">
+            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+              <Button Content="◀" Command="{Binding PrevPageCommand}"
+                      Classes="Secondary" Padding="6,4" FontSize="12"/>
+              <TextBlock Text="{Binding PageLabel}"
+                         Foreground="{StaticResource BrText}"
+                         FontSize="11" FontWeight="Bold"
+                         VerticalAlignment="Center" MinWidth="70" TextAlignment="Center"/>
+              <Button Content="▶" Command="{Binding NextPageCommand}"
+                      Classes="Secondary" Padding="6,4" FontSize="12"/>
+              <Rectangle Width="1" Fill="{StaticResource BrFG}" Margin="4,4"/>
+              <Button Content="−" Command="{Binding ZoomOutCommand}"
+                      ToolTip.Tip="Alejar"
+                      Classes="Secondary" Padding="6,4" FontSize="12"/>
+              <TextBlock Text="{Binding ZoomLabel}"
+                         Foreground="{StaticResource BrSecondary}"
+                         FontSize="11" FontWeight="Bold"
+                         VerticalAlignment="Center" MinWidth="38" TextAlignment="Center"/>
+              <Button Content="+" Command="{Binding ZoomInCommand}"
+                      ToolTip.Tip="Acercar"
+                      Classes="Secondary" Padding="6,4" FontSize="12"/>
+              <Button Content="⊙" Command="{Binding ZoomResetCommand}"
+                      ToolTip.Tip="Zoom 100%"
+                      Classes="Secondary" Padding="6,4" FontSize="12"/>
+            </StackPanel>
+          </Border>
+
+          <!-- Imagen de página — tamaño fijo, con lupa (zoom) y desplazamiento en las 4 direcciones -->
+          <Border Grid.Row="1" Background="#111111"
+                  CornerRadius="0,0,6,6" Margin="4" ClipToBounds="True">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Auto">
+              <Image Source="{Binding CurrentPageImage}"
+                     Stretch="None"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center"/>
+            </ScrollViewer>
+          </Border>
+        </Grid>
+      </Border>
+
+      <!-- ── Panel derecho con tabs ── -->
+      <Border Grid.Column="1" Background="{StaticResource BrFG}"
+              CornerRadius="8" Margin="3,0,0,0" ClipToBounds="True">
+        <Grid>
+
+          <!-- Loading overlay -->
+          <Border IsVisible="{Binding IsLoading}"
+                  Background="#DD000002" ZIndex="99" CornerRadius="8">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14">
+              <TextBlock Text="{Binding LoadDetail}"
+                         Foreground="{StaticResource BrAccent}"
+                         FontSize="14" FontWeight="Bold"
+                         HorizontalAlignment="Center"/>
+              <ProgressBar IsIndeterminate="True" Width="320" Height="6"
+                           Foreground="{StaticResource BrAccent}"/>
+            </StackPanel>
+          </Border>
+
+          <!-- TABS -->
+          <TabControl Background="Transparent" Padding="0"
+                      SelectionChanged="OnTabChanged">
+
+            <!-- ▸ EDITOR -->
+            <TabItem Header="Editor">
+              <!-- Fix 1: Grid layout so text area uses all remaining space with scroll -->
+              <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" Margin="10,8">
+
+                <!-- Info de página y capítulo -->
+                <StackPanel Grid.Row="0" Spacing="2" Margin="0,0,0,4">
+                  <TextBlock Text="{Binding ChapterLabel}"
+                             Foreground="{StaticResource BrAccent}"
+                             FontSize="11" FontWeight="Bold"/>
+                  <TextBlock Text="{Binding PageLabel}"
+                             Foreground="{StaticResource BrSecondary}"
+                             FontSize="10"/>
+                </StackPanel>
+
+                <!-- Match indicator -->
+                <Border Grid.Row="1" Background="{StaticResource BrBG}"
+                        CornerRadius="4" Padding="8,4" Margin="0,0,0,4">
+                  <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                    <TextBlock Grid.Column="0" Text="{Binding MatchIcon}"
+                               FontSize="14" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <ProgressBar Grid.Column="1" Value="{Binding MatchScore}"
+                                 Minimum="0" Maximum="100" Height="6"
+                                 Foreground="{Binding MatchColor}"
+                                 VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="2" Text="{Binding MatchPercent}"
+                               Foreground="{Binding MatchColor}"
+                               FontSize="11" FontWeight="Bold"
+                               VerticalAlignment="Center" Margin="8,0,4,0"/>
+                    <TextBlock Grid.Column="3" Text="{Binding MatchDetail}"
+                               Foreground="{StaticResource BrSecondary}"
+                               FontSize="10" VerticalAlignment="Center"/>
+                  </Grid>
+                </Border>
+
+                <!-- Banner página escaneada -->
+                <Border Grid.Row="2" Background="{StaticResource BrWarning}"
+                        CornerRadius="4" Padding="8,3"
+                        IsVisible="{Binding IsScanned}"
+                        Margin="0,0,0,4">
+                  <TextBlock Text="⚠ Página escaneada – sin texto vectorial"
+                             Foreground="#000" FontSize="11" FontWeight="Bold"/>
+                </Border>
+
+                <!-- Toolbar de edición -->
+                <Border Grid.Row="3" Background="{StaticResource BrBG}"
+                        CornerRadius="4,4,0,0" Padding="6,4">
+                  <WrapPanel Orientation="Horizontal">
+                    <Button Content="Espacios" Classes="Secondary"
+                            Click="OnCleanSpacesClick" Padding="8,3" FontSize="11" Margin="0,0,4,0"/>
+                    <Button Content="Vacías" Classes="Secondary"
+                            Click="OnCleanBlankLinesClick" Padding="8,3" FontSize="11" Margin="0,0,4,0"/>
+                    <Button Content="Saltos" Classes="Secondary"
+                            Click="OnNormalizeNewlinesClick" Padding="8,3" FontSize="11" Margin="0,0,8,0"/>
+                    <Button Content="𝐁 Negrita" Classes="Secondary"
+                            Click="OnBoldClick" Padding="8,3" FontSize="11" Margin="0,0,4,0"/>
+                    <Button Content="𝑰 Cursiva" Classes="Secondary"
+                            Click="OnItalicClick" Padding="8,3" FontSize="11" Margin="0,0,4,0"/>
+                    <Button Content="Nota" Classes="Secondary"
+                            Click="OnAddNoteClick" Padding="8,3" FontSize="11" Margin="0,0,4,0"/>
+                    <Button Content="Imagen" Classes="Secondary"
+                            Click="OnInsertImageClick" Padding="8,3" FontSize="11" Margin="0,0,8,0"/>
+                    <Button Content="↺ Original" Classes="Secondary"
+                            Click="OnRestoreOriginalClick" Padding="8,3" FontSize="11"/>
+                  </WrapPanel>
+                </Border>
+
+                <!-- Área de texto con scroll -->
+                <TextBox Grid.Row="4"
+                         x:Name="MainTextBox"
+                         Text="{Binding PageText}"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         Background="{StaticResource BrBG}"
+                         Foreground="{StaticResource BrText}"
+                         BorderBrush="{StaticResource BrAccent}"
+                         BorderThickness="1"
+                         FontFamily="Consolas,Cascadia Code,Courier New"
+                         FontSize="11"
+                         Padding="4,5,4,4"
+                         TextChanged="OnTextChanged"/>
+
+                <!-- Botones inferiores -->
+                <StackPanel Grid.Row="5" Orientation="Horizontal"
+                            Spacing="8" Margin="0,4,0,0">
+                  <Button Content="Marcar como inicio de capítulo"
+                          Click="OnMarkChapterClick"
+                          Classes="Accent" FontSize="12"/>
+                  <TextBlock x:Name="LblResult" Text="{Binding EditResult}"
+                             Foreground="{StaticResource BrSuccess}"
+                             FontSize="11" FontWeight="Bold"
+                             VerticalAlignment="Center"/>
+                </StackPanel>
+              </Grid>
+            </TabItem>
+
+            <!-- ▸ CAPÍTULOS -->
+            <TabItem Header="Capítulos">
+              <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="10,8">
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal"
+                            Spacing="8" Margin="0,0,0,6">
+                  <TextBlock Text="Estructura del EPUB"
+                             FontSize="14" FontWeight="Bold"
+                             Foreground="{StaticResource BrText}"
+                             VerticalAlignment="Center"/>
+                  <TextBlock Text="{Binding ChaptersCountLabel}"
+                             Foreground="{StaticResource BrSecondary}"
+                             FontSize="11" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <ListBox Grid.Row="1"
+                         ItemsSource="{Binding Chapters}"
+                         SelectedItem="{Binding SelectedChapter}"
+                         BorderBrush="{StaticResource BrBG}"
+                         BorderThickness="1" CornerRadius="6">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="models:ChapterItem">
+                      <Grid ColumnDefinitions="Auto,*,Auto" Margin="2">
+                        <CheckBox Grid.Column="0" IsChecked="{Binding IsChecked}"
+                                  Margin="0,0,6,0"/>
+                        <StackPanel Grid.Column="1">
+                          <TextBlock Text="{Binding DisplayTitle}"
+                                     Foreground="{StaticResource BrText}"
+                                     FontSize="12"/>
+                          <TextBlock Foreground="{StaticResource BrSecondary}"
+                                     FontSize="10">
+                            <Run Text="Pág. "/>
+                            <Run Text="{Binding PageDisplay}"/>
+                            <Run Text=" · "/>
+                            <Run Text="{Binding Strategy}"/>
+                          </TextBlock>
+                        </StackPanel>
+                        <Button Grid.Column="2" Content="✕" Width="26" Height="24"
+                                Background="Transparent"
+                                Foreground="{StaticResource BrError}"
+                                FontSize="10"
+                                Command="{Binding $parent[ListBox].((vm:WorkspaceViewModel)DataContext).DeleteChapterCommand}"
+                                CommandParameter="{Binding}"/>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- Botones de movimiento -->
+                <StackPanel Grid.Row="2" Orientation="Horizontal"
+                            Spacing="4" Margin="0,4,0,0">
+                  <Button Content="▲ Subir" Classes="Secondary" Padding="8,4" FontSize="11"
+                          Click="OnMoveUpClick"/>
+                  <Button Content="▼ Bajar" Classes="Secondary" Padding="8,4" FontSize="11"
+                          Click="OnMoveDownClick"/>
+                  <Button Content="✎ Renombrar" Classes="Secondary" Padding="8,4" FontSize="11"
+                          Click="OnRenameChapterClick"/>
+                  <Button Content="☑ Marcar todo" Classes="Secondary" Padding="8,4" FontSize="11"
+                          Click="OnCheckAllChaptersClick"/>
+                  <Button Content="☐ Desmarcar" Classes="Secondary" Padding="8,4" FontSize="11"
+                          Click="OnUncheckAllChaptersClick"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="3" Orientation="Horizontal"
+                            Spacing="4" Margin="0,4,0,0">
+                  <Button Content="✕ Eliminar selección" Classes="Danger"
+                          Padding="10,5" FontSize="11"
+                          Click="OnDeleteSelectedChaptersClick"/>
+                  <Button Content="✕ Eliminar todo" Classes="Danger"
+                          Padding="10,5" FontSize="11"
+                          Click="OnDeleteAllChaptersClick"/>
+                  <Button Content="Re-detectar" Classes="Secondary"
+                          Command="{Binding ReDetectChaptersCommand}"
+                          Padding="10,5" FontSize="11"/>
+                </StackPanel>
+              </Grid>
+            </TabItem>
+
+            <!-- ▸ IMÁGENES -->
+            <TabItem Header="Imágenes">
+              <Grid RowDefinitions="Auto,*,Auto" Margin="10,8">
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal"
+                            Spacing="8" Margin="0,0,0,6">
+                  <TextBlock Text="{Binding ImagesCountLabel}"
+                             FontSize="13" FontWeight="Bold"
+                             Foreground="{StaticResource BrText}"
+                             VerticalAlignment="Center"/>
+                  <Button Content="Todas" Classes="Secondary"
+                          Padding="8,4" FontSize="11"
+                          Click="OnSelectAllImagesClick"/>
+                  <Button Content="Eliminar sel." Classes="Danger"
+                          Padding="8,4" FontSize="11"
+                          Click="OnDeleteSelectedImagesClick"/>
+                  <Button Content="Usar portada" Classes="Secondary"
+                          Padding="8,4" FontSize="11"
+                          Click="OnSetCoverClick"/>
+                  <Button Content="+ Externa" Classes="Secondary"
+                          Padding="8,4" FontSize="11"
+                          Click="OnAddExternalImageClick"/>
+                </StackPanel>
+
+                <ListBox Grid.Row="1"
+                         ItemsSource="{Binding Images}"
+                         BorderBrush="{StaticResource BrBG}"
+                         BorderThickness="1" CornerRadius="6">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="models:ImageMeta">
+                      <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="2">
+                        <CheckBox Grid.Column="0" IsChecked="{Binding IsChecked}"
+                                  Margin="0,0,6,0"/>
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding DisplayInfo}"
+                                   Foreground="{StaticResource BrText}"
+                                   FontSize="12"
+                                   VerticalAlignment="Center"/>
+                        <Button Grid.Column="2" Content="Ver" Width="40" Height="26"
+                                Classes="Secondary" FontSize="11"
+                                Click="OnPreviewImageClick"/>
+                        <Button Grid.Column="3" Content="✕" Width="26" Height="26"
+                                Background="Transparent"
+                                Foreground="{StaticResource BrError}"
+                                FontSize="10"
+                                Command="{Binding $parent[ListBox].((vm:WorkspaceViewModel)DataContext).DeleteImageCommand}"
+                                CommandParameter="{Binding}"/>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+
+                <TextBlock Grid.Row="2"
+                           Text="{Binding ImagesStatusText}"
+                           Foreground="{StaticResource BrSecondary}"
+                           FontSize="11" Margin="0,4,0,0"/>
+              </Grid>
+            </TabItem>
+
+            <!-- ▸ TEXTO COMPLETO -->
+            <TabItem Header="Texto">
+              <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="10,8">
+
+                <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto"
+                      Margin="0,0,0,6">
+                  <TextBlock Grid.Column="0" Text="Buscar:"
+                             Foreground="{StaticResource BrText}"
+                             VerticalAlignment="Center" Margin="0,0,6,0"/>
+                  <TextBox Grid.Column="1" x:Name="TvSearch"
+                           PlaceholderText="Buscar en todo el texto…"
+                           KeyDown="OnTvSearchKeyDown"/>
+                  <Button Grid.Column="2" Content="Buscar"
+                          Click="OnTvSearchClick"
+                          Classes="Secondary" Padding="8,4" FontSize="11"
+                          Margin="4,0,0,0"/>
+                  <Button Grid.Column="3"
+                          Content="Marcar selección → capítulo"
+                          Click="OnTvMarkChapterClick"
+                          Classes="Accent" Padding="10,4" FontSize="11"
+                          Margin="8,0,0,0"/>
+                </Grid>
+
+                <TextBox Grid.Row="1" x:Name="TvText"
+                         Text="{Binding FullText}"
+                         AcceptsReturn="True" TextWrapping="Wrap"
+                         IsReadOnly="True"
+                         Background="{StaticResource BrBG}"
+                         Foreground="{StaticResource BrText}"
+                         BorderBrush="{StaticResource BrFG}"
+                         FontFamily="Consolas,Cascadia Code,Courier New"
+                         FontSize="11"/>
+
+                <ProgressBar Grid.Row="2" x:Name="TvProgress"
+                             IsIndeterminate="True" Height="4"
+                             IsVisible="{Binding IsTvLoading}"
+                             Foreground="{StaticResource BrAccent}"
+                             Margin="0,4,0,0"/>
+
+                <TextBlock Grid.Row="3" Text="{Binding TvStatusText}"
+                           Foreground="{StaticResource BrSecondary}"
+                           FontSize="11" Margin="0,4,0,0"/>
+              </Grid>
+            </TabItem>
+
+            <!-- ▸ META -->
+            <TabItem Header="Meta">
+              <ScrollViewer Margin="10,8">
+                <StackPanel Spacing="10" MaxWidth="520">
+                  <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Título:"
+                               Foreground="{StaticResource BrText}"
+                               VerticalAlignment="Center"/>
+                    <TextBox Grid.Row="0" Grid.Column="1"
+                             Text="{Binding MetaTitle}" Margin="0,3"/>
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Autor:"
+                               Foreground="{StaticResource BrText}"
+                               VerticalAlignment="Center"/>
+                    <TextBox Grid.Row="1" Grid.Column="1"
+                             Text="{Binding MetaAuthor}" Margin="0,3"/>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Volumen:"
+                               Foreground="{StaticResource BrText}"
+                               VerticalAlignment="Center"/>
+                    <TextBox Grid.Row="2" Grid.Column="1"
+                             Text="{Binding MetaVolume}" Margin="0,3"/>
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Idioma:"
+                               Foreground="{StaticResource BrText}"
+                               VerticalAlignment="Center"/>
+                    <TextBox Grid.Row="3" Grid.Column="1"
+                             Text="{Binding MetaLanguage}" Margin="0,3"/>
+
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="ISBN:"
+                               Foreground="{StaticResource BrText}"
+                               VerticalAlignment="Center"/>
+                    <TextBox Grid.Row="4" Grid.Column="1"
+                             Text="{Binding MetaIsbn}" Margin="0,3"/>
+
+                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Descripción:"
+                               Foreground="{StaticResource BrText}"
+                               VerticalAlignment="Top" Margin="0,6,0,0"/>
+                    <TextBox Grid.Row="5" Grid.Column="1"
+                             Text="{Binding MetaDescription}"
+                             AcceptsReturn="True" Height="80"
+                             Margin="0,3"/>
+
+                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Portada:"
+                               Foreground="{StaticResource BrText}"
+                               VerticalAlignment="Center"/>
+                    <Grid Grid.Row="6" Grid.Column="1"
+                          ColumnDefinitions="*,Auto" Margin="0,3">
+                      <TextBlock Grid.Column="0"
+                                 Text="{Binding MetaCoverPath}"
+                                 Foreground="{StaticResource BrSecondary}"
+                                 FontSize="11" VerticalAlignment="Center"
+                                 TextTrimming="CharacterEllipsis"/>
+                      <Button Grid.Column="1" Content="Seleccionar portada"
+                              Click="OnSelectCoverClick"
+                              Classes="Secondary" FontSize="11"
+                              Padding="8,4" Margin="6,0,0,0"/>
+                    </Grid>
+                  </Grid>
+
+                  <Button Content="Guardar metadatos"
+                          Command="{Binding SaveMetaCommand}"
+                          Classes="Accent" FontSize="13"
+                          HorizontalAlignment="Left"
+                          Padding="16,8" Margin="0,8,0,0"/>
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+
+            <!-- ▸ DETECCIÓN -->
+            <TabItem Header="Detect">
+              <StackPanel Margin="16,12" Spacing="10">
+                <TextBlock Text="Estrategias de detección automática"
+                           FontSize="14" FontWeight="Bold"
+                           Foreground="{StaticResource BrText}"/>
+
+                <CheckBox Content="Líneas en MAYÚSCULAS"
+                          IsChecked="{Binding StratAllCaps}"
+                          Foreground="{StaticResource BrText}"/>
+                <CheckBox Content="Palabras clave (Capítulo, Prólogo…)"
+                          IsChecked="{Binding StratKeywords}"
+                          Foreground="{StaticResource BrText}"/>
+                <CheckBox Content="Patrones numéricos (1. Título, Capítulo 3)"
+                          IsChecked="{Binding StratNumbered}"
+                          Foreground="{StaticResource BrText}"/>
+                <CheckBox Content="Cambio de tamaño de fuente"
+                          IsChecked="{Binding StratFontSize}"
+                          Foreground="{StaticResource BrText}"/>
+                <CheckBox Content="Símbolos decorativos (~Prólogo~, 【Capítulo】)"
+                          IsChecked="{Binding StratDecorated}"
+                          Foreground="{StaticResource BrText}"/>
+                <CheckBox Content="Línea corta aislada"
+                          IsChecked="{Binding StratShortIsolated}"
+                          Foreground="{StaticResource BrText}"/>
+                <CheckBox Content="Sin puntuación final"
+                          IsChecked="{Binding StratNoPunct}"
+                          Foreground="{StaticResource BrText}"/>
+
+                <Button Content="✓ Aplicar y re-detectar"
+                        Command="{Binding ReDetectChaptersCommand}"
+                        Classes="Accent" FontSize="13"
+                        Padding="16,8" Margin="0,12,0,0"/>
+              </StackPanel>
+            </TabItem>
+
+          </TabControl>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ══════════════════════ STATUS BAR ══════════════════════ -->
+    <Border Grid.Row="2" Background="{StaticResource BrFG}">
+      <Grid ColumnDefinitions="*,Auto,Auto" Margin="12,0">
+        <TextBlock Grid.Column="0" Text="{Binding StatusText}"
+                   Foreground="{StaticResource BrSecondary}"
+                   FontSize="11" VerticalAlignment="Center"/>
+        <ProgressBar Grid.Column="1"
+                     Value="{Binding ConvertProgress}"
+                     Minimum="0" Maximum="100"
+                     Width="180" Height="6"
+                     Foreground="{StaticResource BrAccent}"
+                     IsVisible="{Binding IsConverting}"
+                     Margin="0,0,12,0"/>
+        <Button Grid.Column="2" Content="Convertir a EPUB"
+                Click="OnConvertClick"
+                Classes="Accent" FontSize="12"
+                Padding="16,6" Margin="0,6"/>
+      </Grid>
+    </Border>
+
+  </Grid>
+</UserControl>

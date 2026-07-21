@@ -1,0 +1,96 @@
+# ───────────────────────────── .NET / MSBuild ─────────────────────────────
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+build/
+bld/
+[Oo]ut/
+msbuild.log
+msbuild.err
+msbuild.wrn
+
+# Archivos de publicación / despliegue
+publish/
+*.publishsettings
+*.azurePubxml
+*.pubxml
+*.pubxml.user
+
+# ───────────────────────────── NuGet ─────────────────────────────
+*.nupkg
+*.snupkg
+packages/
+!packages/build/
+*.nuget.props
+*.nuget.targets
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# ───────────────────────────── Visual Studio ─────────────────────────────
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.userprefs
+*.VC.db
+*.VC.VC.opendb
+*.psess
+*.vsp
+*.vspx
+*.sap
+*.opendb
+*.ide/
+
+# ───────────────────────────── VS Code ─────────────────────────────
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# ───────────────────────────── Rider / JetBrains ─────────────────────────────
+.idea/
+*.sln.iml
+
+# ───────────────────────────── Resultados de test / cobertura ─────────────────────────────
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.trx
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+coverage*.info
+TestResults/
+
+# ───────────────────────────── Sistema operativo ─────────────────────────────
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# ───────────────────────────── Específico de EpubConverter ─────────────────────────────
+# Log de fallos generado en tiempo de ejecución (Program.cs)
+crash.log
+
+# Salidas generadas por la app: EPUBs convertidos y proyectos de trabajo.
+# Quita estas líneas si quieres versionar algún archivo de ejemplo.
+*.epub
+*.epubproj
+
+# PDFs/TXT de prueba que se dejen sueltos en la carpeta del proyecto
+/*.pdf

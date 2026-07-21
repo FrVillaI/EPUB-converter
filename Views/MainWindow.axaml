@@ -1,0 +1,22 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:EpubConverter.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        x:Class="EpubConverter.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="EPUB Converter &amp; Editor"
+        Icon="/Assets/img/icono.png"
+        Width="1400" Height="900"
+        MinWidth="1000" MinHeight="600"
+        Background="#1E1E2E">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <!-- ViewLocator resolves the current ViewModel to its View automatically -->
+    <ContentControl Content="{Binding CurrentView}"/>
+
+</Window>

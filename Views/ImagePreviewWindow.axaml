@@ -1,0 +1,61 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="EpubConverter.Views.ImagePreviewWindow"
+        Title="Vista previa"
+        Width="600" Height="680"
+        MinWidth="320" MinHeight="300"
+        CanResize="True"
+        WindowStartupLocation="CenterOwner"
+        Background="#000002">
+
+  <Grid RowDefinitions="*,Auto">
+    <!-- Scrollable image area -->
+    <ScrollViewer Grid.Row="0" HorizontalScrollBarVisibility="Auto"
+                  VerticalScrollBarVisibility="Auto"
+                  Background="#1a1a22">
+      <Image x:Name="PreviewImg" Stretch="None"
+             HorizontalAlignment="Center" VerticalAlignment="Top"
+             Margin="8">
+        <Image.RenderTransformOrigin>0.5,0.5</Image.RenderTransformOrigin>
+        <Image.RenderTransform>
+          <ScaleTransform ScaleX="1" ScaleY="1"/>
+        </Image.RenderTransform>
+      </Image>
+    </ScrollViewer>
+
+    <!-- Bottom toolbar -->
+    <Border Grid.Row="1" Background="#2a2a35" Padding="12,8">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto">
+        <TextBlock x:Name="LblInfo" Grid.Column="0"
+                   Foreground="#c1ccd4" FontSize="12"
+                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+
+        <Button Grid.Column="1" Content="−" Click="OnZoomOut"
+                ToolTip.Tip="Alejar"
+                Width="32" Height="32" FontSize="16"
+                Background="#3a3a50" Foreground="White"
+                HorizontalContentAlignment="Center"
+                Margin="4,0,0,0"/>
+        <TextBlock x:Name="LblZoom" Grid.Column="2"
+                   Text="100%" Foreground="#c1ccd4" FontSize="12"
+                   VerticalAlignment="Center" Margin="6,0"/>
+        <Button Grid.Column="3" Content="+" Click="OnZoomIn"
+                ToolTip.Tip="Acercar"
+                Width="32" Height="32" FontSize="16"
+                Background="#3a3a50" Foreground="White"
+                HorizontalContentAlignment="Center"
+                Margin="0,0,4,0"/>
+        <Button Grid.Column="4" Content="⊙" Click="OnZoomReset"
+                ToolTip.Tip="Zoom 100%"
+                Width="32" Height="32" FontSize="14"
+                Background="#3a3a50" Foreground="White"
+                HorizontalContentAlignment="Center"
+                Margin="0,0,8,0"/>
+
+        <Button Grid.Column="6" Content="Cerrar" Click="OnClose"
+                Background="#fdb360" Foreground="#000002"
+                FontWeight="Bold" Padding="16,6"/>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

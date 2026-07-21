@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="EpubConverter.Views.TextInputDialog"
+        Title="Renombrar"
+        Width="380" Height="160"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#000002">
+
+  <StackPanel Margin="24" Spacing="14">
+    <TextBlock x:Name="LblPrompt" Text="Nuevo nombre:"
+               Foreground="#c1ccd4" FontSize="13"/>
+    <TextBox x:Name="TbInput"
+             Background="#2a2a35"
+             Foreground="#c1ccd4"
+             BorderBrush="#fdb360"
+             CaretBrush="#fdb360"
+             FontSize="13"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="Cancelar" Click="OnCancel"
+              Background="#2a2a35" Foreground="#c1ccd4"
+              Padding="12,6"/>
+      <Button Content="Aceptar" Click="OnAccept"
+              Background="#fdb360" Foreground="#000002"
+              FontWeight="Bold" Padding="12,6"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

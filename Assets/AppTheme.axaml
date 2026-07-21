@@ -1,0 +1,87 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Styles.Resources>
+    <!-- ── Paleta de colores ── -->
+    <Color x:Key="ColBG">#000002</Color>
+    <Color x:Key="ColFG">#2a2a35</Color>
+    <Color x:Key="ColAccent">#fdb360</Color>
+    <Color x:Key="ColText">#c1ccd4</Color>
+    <Color x:Key="ColSecondary">#fbe5ad</Color>
+    <Color x:Key="ColSuccess">#3fb950</Color>
+    <Color x:Key="ColWarning">#d29922</Color>
+    <Color x:Key="ColError">#f85149</Color>
+
+    <SolidColorBrush x:Key="BrBG"        Color="{StaticResource ColBG}"/>
+    <SolidColorBrush x:Key="BrFG"        Color="{StaticResource ColFG}"/>
+    <SolidColorBrush x:Key="BrAccent"    Color="{StaticResource ColAccent}"/>
+    <SolidColorBrush x:Key="BrText"      Color="{StaticResource ColText}"/>
+    <SolidColorBrush x:Key="BrSecondary" Color="{StaticResource ColSecondary}"/>
+    <SolidColorBrush x:Key="BrSuccess"   Color="{StaticResource ColSuccess}"/>
+    <SolidColorBrush x:Key="BrWarning"   Color="{StaticResource ColWarning}"/>
+    <SolidColorBrush x:Key="BrError"     Color="{StaticResource ColError}"/>
+  </Styles.Resources>
+
+  <!-- ── Estilos globales ── -->
+
+  <Style Selector="Button.Accent">
+    <Setter Property="Background"   Value="{StaticResource BrAccent}"/>
+    <Setter Property="Foreground"   Value="{StaticResource BrBG}"/>
+    <Setter Property="FontWeight"   Value="Bold"/>
+    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="Padding"      Value="12,6"/>
+  </Style>
+
+  <Style Selector="Button.Secondary">
+    <Setter Property="Background"   Value="{StaticResource BrFG}"/>
+    <Setter Property="Foreground"   Value="{StaticResource BrText}"/>
+    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="Padding"      Value="10,5"/>
+  </Style>
+
+  <Style Selector="Button.Danger">
+    <Setter Property="Background"   Value="{StaticResource BrError}"/>
+    <Setter Property="Foreground"   Value="White"/>
+    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="Padding"      Value="10,5"/>
+  </Style>
+
+  <Style Selector="TextBox">
+    <Setter Property="Background"     Value="{StaticResource BrBG}"/>
+    <Setter Property="Foreground"     Value="{StaticResource BrText}"/>
+    <Setter Property="BorderBrush"    Value="{StaticResource BrFG}"/>
+    <Setter Property="CaretBrush"     Value="{StaticResource BrAccent}"/>
+    <Setter Property="SelectionBrush"           Value="#3399FF"/>
+    <Setter Property="SelectionForegroundBrush" Value="White"/>
+    <Setter Property="CornerRadius"   Value="4"/>
+  </Style>
+
+  <Style Selector="ListBox">
+    <Setter Property="Background"  Value="{StaticResource BrBG}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource BrFG}"/>
+  </Style>
+
+  <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrFG}"/>
+  </Style>
+
+  <Style Selector="TabControl">
+    <Setter Property="Background" Value="Transparent"/>
+  </Style>
+
+  <Style Selector="TabItem">
+    <Setter Property="Foreground" Value="{StaticResource BrText}"/>
+    <Setter Property="FontSize"   Value="12"/>
+    <Setter Property="Padding"    Value="10,6"/>
+  </Style>
+
+  <Style Selector="TabItem:selected">
+    <Setter Property="Foreground" Value="{StaticResource BrAccent}"/>
+    <Setter Property="FontWeight" Value="Bold"/>
+  </Style>
+
+  <Style Selector="CheckBox">
+    <Setter Property="Foreground" Value="{StaticResource BrText}"/>
+  </Style>
+
+</Styles>

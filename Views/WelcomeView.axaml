@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EpubConverter.ViewModels"
+             x:Class="EpubConverter.Views.WelcomeView"
+             x:DataType="vm:WelcomeViewModel"
+             Background="{StaticResource BrBG}">
+
+  <Grid RowDefinitions="*,Auto,*">
+    <StackPanel Grid.Row="1" HorizontalAlignment="Center" Spacing="20" Width="440">
+
+      <!-- Logo -->
+      <StackPanel HorizontalAlignment="Center" Spacing="6">
+        <TextBlock Text="EPUB Converter &amp; Editor"
+                   FontSize="30" FontWeight="Bold"
+                   Foreground="{StaticResource BrAccent}"
+                   HorizontalAlignment="Center"/>
+        <TextBlock Text="Convierte y edita PDFs a formato EPUB"
+                   FontSize="13" Foreground="{StaticResource BrSecondary}"
+                   HorizontalAlignment="Center"/>
+      </StackPanel>
+
+      <Rectangle Fill="{StaticResource BrFG}" Height="1"/>
+
+      <!-- Nuevo proyecto -->
+      <Border Background="{StaticResource BrFG}" CornerRadius="10" Padding="20">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Nuevo proyecto"
+                     FontSize="15" FontWeight="Bold"
+                     Foreground="{StaticResource BrText}"/>
+          <TextBox PlaceholderText="Título del libro *"
+                   Text="{Binding NewTitle}"
+                   BorderBrush="{StaticResource BrAccent}"/>
+          <TextBox PlaceholderText="Volumen (opcional, ej: Vol. 1)"
+                   Text="{Binding NewVolume}"/>
+          <Button Content="Crear proyecto →"
+                  Command="{Binding CreateProjectCommand}"
+                  Classes="Accent"
+                  HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Center"
+                  FontSize="13"/>
+        </StackPanel>
+      </Border>
+
+      <!-- Abrir proyecto -->
+      <Border Background="{StaticResource BrFG}" CornerRadius="10" Padding="20">
+        <StackPanel Spacing="10">
+          <TextBlock Text="Abrir proyecto existente"
+                     FontSize="15" FontWeight="Bold"
+                     Foreground="{StaticResource BrText}"/>
+          <Button Content="Seleccionar archivo .epubproj"
+                  Click="OnOpenProjectClick"
+                  Classes="Secondary"
+                  HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Center"
+                  FontSize="13"/>
+        </StackPanel>
+      </Border>
+
+    </StackPanel>
+  </Grid>
+</UserControl>
